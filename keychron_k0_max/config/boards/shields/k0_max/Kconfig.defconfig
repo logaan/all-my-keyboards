@@ -1,0 +1,4 @@
+if SHIELD_K0_MAX
+config ZMK_KEYBOARD_NAME
+    default "Keychron K0 Max"
+endif

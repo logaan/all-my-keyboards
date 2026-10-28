@@ -62,6 +62,7 @@ BOARDS = {
     'sofle': ('Sofle Choc', 'config/sofle.keymap', sofle_geometry()),
     'viterbi': ('Viterbi', 'config/viterbi.keymap', [(col + (2 if col >= 7 else 0), row, 1, 1) for row in range(5) for col in range(14)]),
     'keyball61': ('Keyball 61', 'config/keyball61.keymap', [(col + (2 if col >= 6 else 0), row, 1, 1) for row in range(3) for col in range(12)] + [(col + (2 if col >= 7 else 0), 3, 1, 1) for col in range(14)] + [(col, 4, 1, 1) for col in list(range(7)) + list(range(12, 16))]),
+    'keychron_k0_max': ('Keychron K0 Max', 'config/k0_max.keymap', [(x, 4.25 if y == 5.25 and x == 4.25 else y, w, h) for y, cols in [(0, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1),(4.25,1,1)]), (1.25, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1),(4.25,1,1)]), (2.25, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1),(4.25,1,2)]), (3.25, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1)]), (4.25, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1)]), (5.25, [(0,1,1),(1.25,2,1),(3.25,1,1),(4.25,1,2)])] for x,w,h in cols]),
     'paintbrush': ('Paintbrush', 'config/qbf_paintbrush.keymap', paintbrush_geometry()),
 }
 
@@ -112,7 +113,7 @@ def label(binding):
     return ' '.join((behavior.replace('_', ' '), args)).strip()
 
 
-def draw_key(c, x, y, size, binding, angle=0, height=1):
+def draw_key(c, x, y, size, binding, angle=0, height=1, key_width=1):
     c.saveState()
     c.translate(x + size * .46, y + size * .46)
     c.rotate(-angle)
@@ -124,15 +125,15 @@ def draw_key(c, x, y, size, binding, angle=0, height=1):
         fill = colors.HexColor('#f7ead7')
     c.setFillColor(fill)
     c.setStrokeColor(colors.HexColor('#a8b5b9'))
-    c.roundRect(x, y, size * .92, size * (height - .08), 4, fill=1, stroke=1)
+    c.roundRect(x, y, size * (key_width - .08), size * (height - .08), 4, fill=1, stroke=1)
     text = label(binding)
-    width = size * .82
+    width = size * (key_width - .18)
     font_size = min(10, max(6, size * .21))
     while font_size > 5 and c.stringWidth(text, 'Helvetica-Bold', font_size) > width:
         font_size -= .5
     c.setFillColor(colors.HexColor('#1b3036'))
     c.setFont('Helvetica-Bold', font_size)
-    c.drawCentredString(x + size * .46, y + size * (height - .08) / 2 - font_size * .32, text)
+    c.drawCentredString(x + size * (key_width - .08) / 2, y + size * (height - .08) / 2 - font_size * .32, text)
     c.restoreState()
 
 
@@ -143,7 +144,7 @@ def build(board, name, path, positions):
             raise ValueError(f'{path}: {layer} has {len(bindings)} bindings, expected {len(positions)}')
     output = ROOT / board / 'keymap.pdf'
     output.parent.mkdir(parents=True, exist_ok=True)
-    c = canvas.Canvas(str(output), pagesize=landscape(A4), pageCompression=1)
+    c = canvas.Canvas(str(output), pagesize=landscape(A4), pageCompression=1, invariant=1)
     c.setTitle(f'{name} keymap')
     page_w, page_h = landscape(A4)
     max_x = max(p[0] + p[2] for p in positions)
@@ -163,7 +164,7 @@ def build(board, name, path, positions):
         for position, binding in zip(positions, bindings):
             x, y, w, h = position[:4]
             angle = position[4] if len(position) > 4 else 0
-            draw_key(c, left + x * size, top - (y + h) * size, size, binding, angle, h)
+            draw_key(c, left + x * size, top - (y + h) * size, size, binding, angle, h, w)
         if board == 'keyball61':
             c.setStrokeColor(colors.HexColor('#a8b5b9'))
             c.setFillColor(colors.HexColor('#f3f5f6'))
@@ -175,8 +176,14 @@ def build(board, name, path, positions):
         c.setFont('Helvetica', 9)
         if any(behavior == 'bmode' for behavior, args in bindings):
             c.drawString(40, 56, 'Braille mode: tap to switch layers; hold for momentary access.')
+        if board == 'keychron_k0_max':
+            c.drawRightString(page_w - 40, 56, 'USB only  |  Encoder: volume down / up')
+        if board == 'keyball61':
+            c.drawRightString(page_w - 40, 56, 'Right trackball shown; pointing input not enabled')
         if board == 'sofle':
-            c.drawRightString(page_w - 40, 56, 'Both encoders: volume down / up')
+            c.drawRightString(page_w - 40, 56, 'nice!nano replacement  |  Encoders: volume down / up')
+        if board == 'viterbi':
+            c.drawRightString(page_w - 40, 56, 'Assumes nice!nano-compatible controllers')
         c.setFont('Helvetica', 8)
         c.drawString(40, 30, 'Keymap generated from the ZMK configuration')
         c.drawRightString(page_w - 40, 30, f'{index} / {len(layers)}')
