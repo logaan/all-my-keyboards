@@ -61,6 +61,7 @@ BOARDS = {
     'toucan': ('Toucan 2', 'config/toucan.keymap', toucan_geometry()),
     'sofle': ('Sofle Choc', 'config/sofle.keymap', sofle_geometry()),
     'viterbi': ('Viterbi', 'config/viterbi.keymap', [(col + (2 if col >= 7 else 0), row, 1, 1) for row in range(5) for col in range(14)]),
+    'keyball61': ('Keyball 61', 'config/keyball61.keymap', [(col + (2 if col >= 6 else 0), row, 1, 1) for row in range(3) for col in range(12)] + [(col + (2 if col >= 7 else 0), 3, 1, 1) for col in range(14)] + [(col, 4, 1, 1) for col in list(range(7)) + list(range(12, 16))]),
     'paintbrush': ('Paintbrush', 'config/qbf_paintbrush.keymap', paintbrush_geometry()),
 }
 
@@ -163,6 +164,13 @@ def build(board, name, path, positions):
             x, y, w, h = position[:4]
             angle = position[4] if len(position) > 4 else 0
             draw_key(c, left + x * size, top - (y + h) * size, size, binding, angle, h)
+        if board == 'keyball61':
+            c.setStrokeColor(colors.HexColor('#a8b5b9'))
+            c.setFillColor(colors.HexColor('#f3f5f6'))
+            c.circle(left + 10 * size, top - 4.55 * size, .45 * size, fill=1, stroke=1)
+            c.setFillColor(colors.HexColor('#557078'))
+            c.setFont('Helvetica', 8)
+            c.drawCentredString(left + 10 * size, top - 4.55 * size, 'Ball')
         c.setFillColor(colors.HexColor('#657b80'))
         c.setFont('Helvetica', 9)
         if any(behavior == 'bmode' for behavior, args in bindings):
