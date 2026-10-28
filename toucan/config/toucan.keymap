@@ -1,0 +1,25 @@
+#include <behaviors.dtsi>
+#include <behaviors/braille.dtsi>
+#include <dt-bindings/zmk/keys.h>
+
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+        layer_0 {
+            bindings = <
+                &kp TAB  &kp Q  &kp W  &kp E  &kp R  &kp T  &kp Y  &kp U  &kp I  &kp O  &kp P  &kp ESC
+                &kp LCTRL  &kp A  &kp S  &kp D  &kp F  &kp G  &kp H  &kp J  &kp K  &kp L  &kp SEMI  &kp SQT
+                &kp LSHIFT  &kp Z  &kp X  &kp C  &kp V  &kp B  &kp N  &kp M  &kp COMMA  &kp DOT  &kp FSLH  &kp MINUS
+                &bmode 1  &kp BSPC  &kp LGUI  &kp SPACE  &kp RET  &kp LSHIFT
+            >;
+        };
+        layer_1 {
+            bindings = <
+                &none  &kp TAB  &kp LEFT  &kp ESC  &kp UP  &none  &none  &kp TAB  &kp DOWN  &kp RIGHT  &to 0  &none
+                &none  &bc 7  &bc 3  &bc 2  &bc 1  &none  &none  &bc 4  &bc 5  &bc 6  &bc 8  &none
+                &none  &kp LSHIFT  &kp LCTRL  &kp LALT  &kp BSPC  &none  &none  &kp LGUI  &kp RET  &kp SPACE  &none  &none
+                &to 0  &kp BSPC  &kp LGUI  &bspc  &kp RET  &kp LSHIFT
+            >;
+        };
+    };
+};

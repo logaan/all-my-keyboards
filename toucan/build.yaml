@@ -1,0 +1,5 @@
+include:
+  - board: xiao_ble//zmk
+    shield: toucan_left rgbled_adapter
+  - board: xiao_ble//zmk
+    shield: toucan_right rgbled_adapter

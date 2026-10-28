@@ -1,0 +1,2 @@
+include:
+  - board: blank_slate/nrf52840/zmk

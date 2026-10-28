@@ -1,0 +1,5 @@
+config SHIELD_QBF_PAINTBRUSH_LEFT
+    def_bool $(shields_list_contains,qbf_paintbrush_left)
+
+config SHIELD_QBF_PAINTBRUSH_RIGHT
+    def_bool $(shields_list_contains,qbf_paintbrush_right)

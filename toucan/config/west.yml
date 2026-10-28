@@ -1,0 +1,27 @@
+manifest:
+  remotes:
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
+    - name: caksoylar
+      url-base: https://github.com/caksoylar
+    - name: beekeeb
+      url-base: https://github.com/beekeeb
+  projects:
+    - name: zmk
+      remote: zmkfirmware
+      revision: 4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85
+      import: app/west.yml
+    - name: zmk-rgbled-widget
+      remote: caksoylar
+      revision: e6b467792a1dabef8cfa5c9fd26bfefc9c16662b
+    - name: zmk_driver_azoteq
+      remote: beekeeb
+      revision: c329f309b7481e5723603550b15f48e24d0c8a6a
+    - name: zmk-input-zoom
+      remote: beekeeb
+      revision: 91bbe0c0e02145da50c9df798489479d28be1804
+    - name: zmk-braille-module
+      url: https://github.com/logaan/zmk-braille-module
+      revision: 86a25867cf27f6d2d7b25e8ef17066d91c202e2a
+  self:
+    path: config

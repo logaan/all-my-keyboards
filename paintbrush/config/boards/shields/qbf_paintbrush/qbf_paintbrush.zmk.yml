@@ -1,0 +1,10 @@
+file_format: "1"
+id: qbf_paintbrush
+name: QBF Paintbrush
+type: shield
+url: https://github.com/artseyio/thepaintbrush
+requires: [pro_micro]
+features: [keys]
+siblings:
+  - qbf_paintbrush_left
+  - qbf_paintbrush_right

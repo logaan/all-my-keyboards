@@ -1,0 +1,7 @@
+
+if SHIELD_CHOCV
+
+config ZMK_KEYBOARD_NAME
+    default "chocV"
+
+endif

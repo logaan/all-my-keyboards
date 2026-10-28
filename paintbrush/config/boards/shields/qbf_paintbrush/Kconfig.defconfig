@@ -1,0 +1,11 @@
+if SHIELD_QBF_PAINTBRUSH_LEFT
+config ZMK_KEYBOARD_NAME
+    default "QBF Paintbrush"
+config ZMK_SPLIT_ROLE_CENTRAL
+    default y
+endif
+
+if SHIELD_QBF_PAINTBRUSH_LEFT || SHIELD_QBF_PAINTBRUSH_RIGHT
+config ZMK_SPLIT
+    default y
+endif
