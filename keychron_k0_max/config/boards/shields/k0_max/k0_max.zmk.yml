@@ -1,8 +1,0 @@
-file_format: "1"
-id: k0_max
-name: Keychron K0 Max
-type: shield
-requires: [nucleo_l432kc]
-features:
-  - keys
-  - encoder

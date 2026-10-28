@@ -1,3 +1,0 @@
-include:
-  - board: nucleo_l432kc
-    shield: k0_max

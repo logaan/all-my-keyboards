@@ -62,7 +62,6 @@ BOARDS = {
     'sofle': ('Sofle Choc', 'config/sofle.keymap', sofle_geometry()),
     'viterbi': ('Viterbi', 'config/viterbi.keymap', [(col + (2 if col >= 7 else 0), row, 1, 1) for row in range(5) for col in range(14)]),
     'keyball61': ('Keyball 61', 'config/keyball61.keymap', [(0.0, 0.614, 1, 1, 0), (1.0, 0.614, 1, 1, 0), (2.0, 0.247, 1, 1, 0), (3.0, 0.0, 1, 1, 0), (4.0, 0.131, 1, 1, 0), (5.0, 0.262, 1, 1, 0), (9.95, 0.262, 1, 1, 0), (10.95, 0.131, 1, 1, 0), (11.95, 0.0, 1, 1, 0), (12.95, 0.247, 1, 1, 0), (13.95, 0.614, 1, 1, 0), (14.95, 0.614, 1, 1, 0), (0.0, 1.614, 1, 1, 0), (1.0, 1.614, 1, 1, 0), (2.0, 1.247, 1, 1, 0), (3.0, 1.0, 1, 1, 0), (4.0, 1.131, 1, 1, 0), (5.0, 1.262, 1, 1, 0), (9.95, 1.262, 1, 1, 0), (10.95, 1.131, 1, 1, 0), (11.95, 1.0, 1, 1, 0), (12.95, 1.247, 1, 1, 0), (13.95, 1.614, 1, 1, 0), (14.95, 1.614, 1, 1, 0), (0.0, 2.614, 1, 1, 0), (1.0, 2.614, 1, 1, 0), (2.0, 2.247, 1, 1, 0), (3.0, 2.0, 1, 1, 0), (4.0, 2.131, 1, 1, 0), (5.0, 2.262, 1, 1, 0), (9.95, 2.262, 1, 1, 0), (10.95, 2.131, 1, 1, 0), (11.95, 2.0, 1, 1, 0), (12.95, 2.247, 1, 1, 0), (13.95, 2.614, 1, 1, 0), (14.95, 2.614, 1, 1, 0), (0.0, 3.614, 1, 1, 0), (1.0, 3.614, 1, 1, 0), (2.0, 3.247, 1, 1, 0), (3.0, 3.0, 1, 1, 0), (4.0, 3.131, 1, 1, 0), (5.0, 3.262, 1, 1, 0), (6.0, 3.446, 1, 1, 0), (8.95, 3.446, 1, 1, 0), (9.95, 3.262, 1, 1, 0), (10.95, 3.131, 1, 1, 0), (11.95, 3.0, 1, 1, 0), (12.95, 3.247, 1, 1, 0), (13.95, 3.614, 1, 1, 0), (14.95, 3.614, 1, 1, 0), (0.0, 4.614, 1, 1, 0), (1.0, 4.614, 1, 1, 0), (2.0, 4.247, 1, 1, 0), (3.0, 4.0, 1, 1, 0), (4.21, 4.509, 1, 1, -180.0), (5.342, 4.604, 1, 1, 170.0), (6.44, 4.893, 1, 1, 160.0), (8.51, 4.893, 1, 1, -160.0), (9.608, 4.604, 1, 1, -170.0), (13.95, 4.614, 1, 1, 0), (14.95, 4.614, 1, 1, 0)]),
-    'keychron_k0_max': ('Keychron K0 Max', 'config/k0_max.keymap', [(x, 4.25 if y == 5.25 and x == 4.25 else y, w, h) for y, cols in [(0, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1),(4.25,1,1)]), (1.25, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1),(4.25,1,1)]), (2.25, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1),(4.25,1,2)]), (3.25, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1)]), (4.25, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1)]), (5.25, [(0,1,1),(1.25,2,1),(3.25,1,1),(4.25,1,2)])] for x,w,h in cols]),
     'paintbrush': ('Paintbrush', 'config/qbf_paintbrush.keymap', paintbrush_geometry()),
 }
 
@@ -180,12 +179,8 @@ def build(board, name, path, positions):
             draw_key(c, left + x * size + inset, top - (y + h) * size + inset, draw_size, binding, angle, h, w)
         c.setFillColor(colors.HexColor('#657b80'))
         c.setFont('Helvetica', 9)
-        if board != 'paintbrush' and any(behavior == 'bmode' for behavior, args in bindings):
-            c.drawString(40, 42, 'Braille mode: tap to switch layers; hold for momentary access.')
         if board == 'paintbrush':
             c.drawRightString(page_w - 40, 42, 'Braille-only layout')
-        if board == 'keychron_k0_max':
-            c.drawRightString(page_w - 40, 42, 'USB only  |  Encoder: volume down / up')
         if board == 'keyball61':
             c.drawRightString(page_w - 40, 42, 'Right trackball: pointing input not enabled')
         if board == 'sofle':
@@ -193,7 +188,6 @@ def build(board, name, path, positions):
         if board == 'viterbi':
             c.drawRightString(page_w - 40, 42, 'Assumes nice!nano-compatible controllers')
         c.setFont('Helvetica', 8)
-        c.drawString(40, 25, 'Keymap generated from the ZMK configuration')
         c.drawRightString(page_w - 40, 25, f'{index} / {len(layers)}')
         c.showPage()
     c.save()
