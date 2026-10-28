@@ -163,7 +163,7 @@ def build(board, name, path, positions):
         c.drawString(40, page_h - 40, name)
         c.setFillColor(colors.HexColor('#557078'))
         c.setFont('Helvetica', 11)
-        c.drawString(40, page_h - 56, f'{layer}  /  keymap')
+        c.drawString(40, page_h - 56, layer)
         c.setStrokeColor(colors.HexColor('#cbd5d7'))
         c.line(40, page_h - 68, page_w - 40, page_h - 68)
         available_width = page_w - 80
@@ -184,7 +184,7 @@ def build(board, name, path, positions):
         if board == 'keyball61':
             c.drawRightString(page_w - 40, 42, 'Right trackball: pointing input not enabled')
         if board == 'sofle':
-            c.drawRightString(page_w - 40, 42, 'nice!nano replacement  |  Encoders: volume down / up')
+            c.drawRightString(page_w - 40, 42, 'Encoders: volume down / up')
         if board == 'viterbi':
             c.drawRightString(page_w - 40, 42, 'Assumes nice!nano-compatible controllers')
         c.setFont('Helvetica', 8)
