@@ -8,6 +8,8 @@
 6.  [ChocV]
 7.  [Keychron Nape Pro]
 8.  [Keychron K0 Max]
+9.  [Paintbrush] Normally this is a one handed single unit board. I use two of
+    them as a split column staggered board.
 
   [Viterbi]: https://keeb.io/products/viterbi-keyboard-pcbs-5x7-70-split-ortholinear
   [Sofle v1.1]: https://customkbd.com/products/soflekeyboard
@@ -17,3 +19,4 @@
   [ChocV]: https://github.com/brickbots/chocV
   [Keychron Nape Pro]: https://www.keychron.com/products/keychron-nape-pro-wireless-trackball-mouse
   [Keychron K0 Max]: https://www.keychron.com/products/keychron-k0-max-qmk-wireless-custom-number-pad
+  [Paintbrush]: https://keebd.com/en-nz/products/paintbrush-keyboard-kit
