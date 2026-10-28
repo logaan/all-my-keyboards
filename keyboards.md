@@ -7,7 +7,7 @@
 5.  [Blank slate]
 6.  [ChocV]
 7.  [Keychron Nape Pro]
-8.  ~~[Keychron K0 Max]~~
+8.  [Keychron K0 Max]
 9.  [Paintbrush] Normally this is a one handed single unit board. I use two of
     them as a split column staggered board.
 
