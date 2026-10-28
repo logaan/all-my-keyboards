@@ -57,11 +57,11 @@ def sofle_geometry():
 
 BOARDS = {
     'blank_slate': ('Blank Slate', 'config/blank_slate.keymap', [(col, row, 1, 1) for row in range(4) for col in range(12)]),
-    'chocv': ('ChocV', 'config/chocv.keymap', split_geometry(10, 3)),
+    'chocv': ('ChocV', 'config/chocv.keymap', [(0.132, 0.0, 1, 1, -4.0), (1.29, 0.122, 1, 1, -8.0), (2.28, 0.261, 1, 1, -8.0), (3.27, 0.401, 1, 1, -8.0), (4.26, 0.54, 1, 1, -8.0), (6.493, 0.54, 1, 1, 8.0), (7.483, 0.401, 1, 1, 8.0), (8.474, 0.261, 1, 1, 8.0), (9.464, 0.122, 1, 1, 8.0), (10.622, 0.001, 1, 1, 4.0), (0.066, 0.943, 1, 1, -4.0), (1.158, 1.057, 1, 1, -8.0), (2.148, 1.197, 1, 1, -8.0), (3.139, 1.336, 1, 1, -8.0), (4.129, 1.475, 1, 1, -8.0), (6.625, 1.475, 1, 1, 8.0), (7.615, 1.336, 1, 1, 8.0), (8.605, 1.197, 1, 1, 8.0), (9.595, 1.057, 1, 1, 8.0), (10.688, 0.943, 1, 1, 4.0), (0.0, 1.885, 1, 1, -4.0), (1.027, 1.993, 1, 1, -8.0), (2.017, 2.132, 1, 1, -8.0), (3.007, 2.271, 1, 1, -8.0), (3.998, 2.41, 1, 1, -8.0), (6.756, 2.41, 1, 1, 8.0), (7.746, 2.271, 1, 1, 8.0), (8.737, 2.132, 1, 1, 8.0), (9.727, 1.993, 1, 1, 8.0), (10.754, 1.885, 1, 1, 4.0), (1.886, 3.067, 1, 1, -8.0), (2.876, 3.206, 1, 1, -8.0), (3.866, 3.346, 1, 1, -8.0), (6.888, 3.346, 1, 1, 8.0), (7.878, 3.206, 1, 1, 8.0), (8.868, 3.067, 1, 1, 8.0)]),
     'toucan': ('Toucan 2', 'config/toucan.keymap', toucan_geometry()),
     'sofle': ('Sofle Choc', 'config/sofle.keymap', sofle_geometry()),
     'viterbi': ('Viterbi', 'config/viterbi.keymap', [(col + (2 if col >= 7 else 0), row, 1, 1) for row in range(5) for col in range(14)]),
-    'keyball61': ('Keyball 61', 'config/keyball61.keymap', [(col + (2 if col >= 6 else 0), row, 1, 1) for row in range(3) for col in range(12)] + [(col + (2 if col >= 7 else 0), 3, 1, 1) for col in range(14)] + [(col, 4, 1, 1) for col in list(range(7)) + list(range(12, 16))]),
+    'keyball61': ('Keyball 61', 'config/keyball61.keymap', [(0.0, 0.614, 1, 1, 0), (1.0, 0.614, 1, 1, 0), (2.0, 0.247, 1, 1, 0), (3.0, 0.0, 1, 1, 0), (4.0, 0.131, 1, 1, 0), (5.0, 0.262, 1, 1, 0), (9.95, 0.262, 1, 1, 0), (10.95, 0.131, 1, 1, 0), (11.95, 0.0, 1, 1, 0), (12.95, 0.247, 1, 1, 0), (13.95, 0.614, 1, 1, 0), (14.95, 0.614, 1, 1, 0), (0.0, 1.614, 1, 1, 0), (1.0, 1.614, 1, 1, 0), (2.0, 1.247, 1, 1, 0), (3.0, 1.0, 1, 1, 0), (4.0, 1.131, 1, 1, 0), (5.0, 1.262, 1, 1, 0), (9.95, 1.262, 1, 1, 0), (10.95, 1.131, 1, 1, 0), (11.95, 1.0, 1, 1, 0), (12.95, 1.247, 1, 1, 0), (13.95, 1.614, 1, 1, 0), (14.95, 1.614, 1, 1, 0), (0.0, 2.614, 1, 1, 0), (1.0, 2.614, 1, 1, 0), (2.0, 2.247, 1, 1, 0), (3.0, 2.0, 1, 1, 0), (4.0, 2.131, 1, 1, 0), (5.0, 2.262, 1, 1, 0), (9.95, 2.262, 1, 1, 0), (10.95, 2.131, 1, 1, 0), (11.95, 2.0, 1, 1, 0), (12.95, 2.247, 1, 1, 0), (13.95, 2.614, 1, 1, 0), (14.95, 2.614, 1, 1, 0), (0.0, 3.614, 1, 1, 0), (1.0, 3.614, 1, 1, 0), (2.0, 3.247, 1, 1, 0), (3.0, 3.0, 1, 1, 0), (4.0, 3.131, 1, 1, 0), (5.0, 3.262, 1, 1, 0), (6.0, 3.446, 1, 1, 0), (8.95, 3.446, 1, 1, 0), (9.95, 3.262, 1, 1, 0), (10.95, 3.131, 1, 1, 0), (11.95, 3.0, 1, 1, 0), (12.95, 3.247, 1, 1, 0), (13.95, 3.614, 1, 1, 0), (14.95, 3.614, 1, 1, 0), (0.0, 4.614, 1, 1, 0), (1.0, 4.614, 1, 1, 0), (2.0, 4.247, 1, 1, 0), (3.0, 4.0, 1, 1, 0), (4.21, 4.509, 1, 1, -180.0), (5.342, 4.604, 1, 1, 170.0), (6.44, 4.893, 1, 1, 160.0), (8.51, 4.893, 1, 1, -160.0), (9.608, 4.604, 1, 1, -170.0), (13.95, 4.614, 1, 1, 0), (14.95, 4.614, 1, 1, 0)]),
     'keychron_k0_max': ('Keychron K0 Max', 'config/k0_max.keymap', [(x, 4.25 if y == 5.25 and x == 4.25 else y, w, h) for y, cols in [(0, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1),(4.25,1,1)]), (1.25, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1),(4.25,1,1)]), (2.25, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1),(4.25,1,2)]), (3.25, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1)]), (4.25, [(0,1,1),(1.25,1,1),(2.25,1,1),(3.25,1,1)]), (5.25, [(0,1,1),(1.25,2,1),(3.25,1,1),(4.25,1,2)])] for x,w,h in cols]),
     'paintbrush': ('Paintbrush', 'config/qbf_paintbrush.keymap', paintbrush_geometry()),
 }
@@ -128,7 +128,7 @@ def draw_key(c, x, y, size, binding, angle=0, height=1, key_width=1):
     c.roundRect(x, y, size * (key_width - .08), size * (height - .08), 4, fill=1, stroke=1)
     text = label(binding)
     width = size * (key_width - .18)
-    font_size = min(10, max(6, size * .21))
+    font_size = min(16, max(7, size * .21))
     while font_size > 5 and c.stringWidth(text, 'Helvetica-Bold', font_size) > width:
         font_size -= .5
     c.setFillColor(colors.HexColor('#1b3036'))
@@ -147,46 +147,54 @@ def build(board, name, path, positions):
     c = canvas.Canvas(str(output), pagesize=landscape(A4), pageCompression=1, invariant=1)
     c.setTitle(f'{name} keymap')
     page_w, page_h = landscape(A4)
-    max_x = max(p[0] + p[2] for p in positions)
-    max_y = max(p[1] + p[3] for p in positions)
+    bounds = []
+    for position in positions:
+        x, y, w, h = position[:4]
+        angle = math.radians((position[4] + 90) % 180 - 90 if len(position) > 4 else 0)
+        half_x = (abs(math.cos(angle)) * w + abs(math.sin(angle)) * h) / 2
+        half_y = (abs(math.sin(angle)) * w + abs(math.cos(angle)) * h) / 2
+        bounds.append((x + w / 2 - half_x, y + h / 2 - half_y, x + w / 2 + half_x, y + h / 2 + half_y))
+    min_x = min(b[0] for b in bounds)
+    min_y = min(b[1] for b in bounds)
+    max_x = max(b[2] for b in bounds)
+    max_y = max(b[3] for b in bounds)
     for index, (layer, bindings) in enumerate(layers, 1):
         c.setFillColor(colors.HexColor('#17343a'))
         c.setFont('Helvetica-Bold', 23)
-        c.drawString(40, page_h - 55, name)
+        c.drawString(40, page_h - 40, name)
         c.setFillColor(colors.HexColor('#557078'))
         c.setFont('Helvetica', 11)
-        c.drawString(40, page_h - 75, f'{layer}  /  keymap')
+        c.drawString(40, page_h - 56, f'{layer}  /  keymap')
         c.setStrokeColor(colors.HexColor('#cbd5d7'))
-        c.line(40, page_h - 91, page_w - 40, page_h - 91)
-        size = min((page_w - 100) / max_x, (page_h - 170) / max_y, 52)
-        left = (page_w - max_x * size) / 2
-        top = page_h - 120
+        c.line(40, page_h - 68, page_w - 40, page_h - 68)
+        available_width = page_w - 80
+        available_height = page_h - 130
+        size = min(available_width / (max_x - min_x), available_height / (max_y - min_y))
+        left = (page_w - (max_x - min_x) * size) / 2 - min_x * size
+        top = 55 + (available_height + (max_y - min_y) * size) / 2 + min_y * size
         for position, binding in zip(positions, bindings):
             x, y, w, h = position[:4]
-            angle = position[4] if len(position) > 4 else 0
-            draw_key(c, left + x * size, top - (y + h) * size, size, binding, angle, h, w)
-        if board == 'keyball61':
-            c.setStrokeColor(colors.HexColor('#a8b5b9'))
-            c.setFillColor(colors.HexColor('#f3f5f6'))
-            c.circle(left + 10 * size, top - 4.55 * size, .45 * size, fill=1, stroke=1)
-            c.setFillColor(colors.HexColor('#557078'))
-            c.setFont('Helvetica', 8)
-            c.drawCentredString(left + 10 * size, top - 4.55 * size, 'Ball')
+            angle = (position[4] + 90) % 180 - 90 if len(position) > 4 else 0
+            draw_size = size * .88 if board == "chocv" else size
+            inset = (size - draw_size) / 2
+            draw_key(c, left + x * size + inset, top - (y + h) * size + inset, draw_size, binding, angle, h, w)
         c.setFillColor(colors.HexColor('#657b80'))
         c.setFont('Helvetica', 9)
-        if any(behavior == 'bmode' for behavior, args in bindings):
-            c.drawString(40, 56, 'Braille mode: tap to switch layers; hold for momentary access.')
+        if board != 'paintbrush' and any(behavior == 'bmode' for behavior, args in bindings):
+            c.drawString(40, 42, 'Braille mode: tap to switch layers; hold for momentary access.')
+        if board == 'paintbrush':
+            c.drawRightString(page_w - 40, 42, 'Braille-only layout')
         if board == 'keychron_k0_max':
-            c.drawRightString(page_w - 40, 56, 'USB only  |  Encoder: volume down / up')
+            c.drawRightString(page_w - 40, 42, 'USB only  |  Encoder: volume down / up')
         if board == 'keyball61':
-            c.drawRightString(page_w - 40, 56, 'Right trackball shown; pointing input not enabled')
+            c.drawRightString(page_w - 40, 42, 'Right trackball: pointing input not enabled')
         if board == 'sofle':
-            c.drawRightString(page_w - 40, 56, 'nice!nano replacement  |  Encoders: volume down / up')
+            c.drawRightString(page_w - 40, 42, 'nice!nano replacement  |  Encoders: volume down / up')
         if board == 'viterbi':
-            c.drawRightString(page_w - 40, 56, 'Assumes nice!nano-compatible controllers')
+            c.drawRightString(page_w - 40, 42, 'Assumes nice!nano-compatible controllers')
         c.setFont('Helvetica', 8)
-        c.drawString(40, 30, 'Keymap generated from the ZMK configuration')
-        c.drawRightString(page_w - 40, 30, f'{index} / {len(layers)}')
+        c.drawString(40, 25, 'Keymap generated from the ZMK configuration')
+        c.drawRightString(page_w - 40, 25, f'{index} / {len(layers)}')
         c.showPage()
     c.save()
     print(output)
