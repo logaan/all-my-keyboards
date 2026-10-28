@@ -1,5 +1,5 @@
 include:
-  - board: nice_nano_v2
+  - board: nice_nano/nrf52840/zmk
     shield: keyball61_left
-  - board: nice_nano_v2
+  - board: nice_nano/nrf52840/zmk
     shield: keyball61_right
