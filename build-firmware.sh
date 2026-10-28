@@ -17,7 +17,7 @@ for name in "$@"; do
     if [ "$name" = paintbrush ] || [ "$name" = viterbi ] || [ "$name" = sofle ] || [ "$name" = keychron_k0_max ]; then image=zmkfirmware/zmk-build-arm:3.5; fi
     docker run --rm -v "$workspace:/work" -w /work -e KEYBOARD="$name" "$image" bash -euo pipefail -c '
         if [ ! -f .west/config ]; then west init -l config; fi
-        west update
+        west update --narrow -o=--depth=1
         west zephyr-export
         build() {
             local label="$1" board="$2" shield="$3"
