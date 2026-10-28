@@ -5,6 +5,7 @@ import sys
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.pdfgen import canvas
+from pypdf import PdfWriter
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -38,6 +39,7 @@ def paintbrush_geometry():
 
 
 BOARDS = {
+    'blank_slate': ('Blank Slate', 'config/blank_slate.keymap', [(col, row, 1, 1) for row in range(4) for col in range(12)]),
     'chocv': ('ChocV', 'config/chocv.keymap', split_geometry(10, 3)),
     'toucan': ('Toucan 2', 'config/toucan.keymap', toucan_geometry()),
     'paintbrush': ('Paintbrush', 'config/qbf_paintbrush.keymap', paintbrush_geometry()),
@@ -135,21 +137,34 @@ def build(board, name, path, positions):
         for (x, y, w, h), binding in zip(positions, bindings):
             draw_key(c, left + x * size, top - (y + h) * size, size, binding)
         c.setFillColor(colors.HexColor('#657b80'))
+        c.setFont('Helvetica', 9)
+        if any(behavior == 'bmode' for behavior, args in bindings):
+            c.drawString(40, 56, 'Braille mode: tap to switch layers; hold for momentary access.')
         c.setFont('Helvetica', 8)
         c.drawString(40, 30, 'Keymap generated from the ZMK configuration')
         c.drawRightString(page_w - 40, 30, f'{index} / {len(layers)}')
         c.showPage()
     c.save()
     print(output)
+    return output
 
 
 def main():
     selected = sys.argv[1:] or list(BOARDS)
+    outputs = []
     for board in selected:
         if board not in BOARDS:
             raise ValueError(f'Unknown keyboard: {board}')
         name, relative, positions = BOARDS[board]
-        build(board, name, ROOT / board / relative, positions)
+        outputs.append(build(board, name, ROOT / board / relative, positions))
+    if not sys.argv[1:]:
+        writer = PdfWriter()
+        for output in outputs:
+            writer.append(str(output))
+        combined = ROOT / 'keymaps.pdf'
+        with combined.open('wb') as stream:
+            writer.write(stream)
+        print(combined)
 
 
 if __name__ == '__main__':
