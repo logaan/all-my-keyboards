@@ -160,7 +160,9 @@ def build(board, name, path, positions):
     for index, (layer, bindings) in enumerate(layers, 1):
         c.setFillColor(colors.HexColor('#17343a'))
         c.setFont('Helvetica-Bold', 23)
-        c.drawString(40, page_h - 40, f'{name} - {len(positions)} keys')
+        c.drawString(40, page_h - 40, name)
+        c.setFont('Helvetica-Bold', 13)
+        c.drawRightString(page_w - 40, page_h - 40, f'{len(positions)} keys')
         c.setFillColor(colors.HexColor('#557078'))
         c.setFont('Helvetica', 11)
         c.drawString(40, page_h - 56, layer)
