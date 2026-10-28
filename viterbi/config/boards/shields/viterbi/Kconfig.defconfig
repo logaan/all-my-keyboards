@@ -1,0 +1,9 @@
+if SHIELD_VITERBI_LEFT
+config ZMK_KEYBOARD_NAME
+    default "Viterbi"
+endif
+
+if SHIELD_VITERBI_RIGHT
+config ZMK_SPLIT_ROLE_CENTRAL
+    default n
+endif

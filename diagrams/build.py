@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import math
 import sys
 
 from reportlab.lib import colors
@@ -30,7 +31,13 @@ def toucan_geometry():
     for row in range(3):
         for col, offset in enumerate(offsets):
             positions.append((col + (2 if col >= 6 else 0), row + offset, 1, 1))
-    positions.extend((x, y, 1, 1) for x, y in [(3.5, 3.12), (4.5, 3.12), (5.48, 3.28), (7.52, 3.28), (8.5, 3.12), (9.5, 3.12)])
+    for x, y, angle, rx, ry in [(3.5, 3.12, 0, 0, 0), (4.5, 3.12, 12, 4.5, 4.12), (5.48, 3.28, 24, 5.48, 4.33), (7.52, 3.28, -24, 8.52, 4.33), (8.5, 3.12, -12, 9.5, 4.12), (9.5, 3.12, 0, 0, 0)]:
+        radians = math.radians(angle)
+        cx, cy = x + .5, y + .5
+        if angle:
+            cx, cy = (rx + math.cos(radians) * (cx - rx) - math.sin(radians) * (cy - ry),
+                      ry + math.sin(radians) * (cx - rx) + math.cos(radians) * (cy - ry))
+        positions.append((cx - .5, cy - .5, 1, 1, angle))
     return positions
 
 
@@ -38,10 +45,22 @@ def paintbrush_geometry():
     return [(col + (1 if col >= 4 else 0), row, 1, 1) for row in range(2) for col in range(8)]
 
 
+def sofle_geometry():
+    offsets = [.5, .375, .125, 0, .125, .25, .25, .125, 0, .125, .375, .5]
+    positions = [(col + (4.5 if col >= 6 else 0), row + offset, 1, 1) for row in range(3) for col, offset in enumerate(offsets)]
+    positions.extend([(col, 3 + offsets[col], 1, 1) for col in range(6)])
+    positions.extend([(6, 2.75, 1, 1), (9.5, 2.75, 1, 1)])
+    positions.extend([(col + 4.5, 3 + offsets[col], 1, 1) for col in range(6, 12)])
+    positions.extend((x, y, 1, h) for x, y, h in [(1.5,4.375,1),(2.5,4.125,1),(3.5,4.15,1),(4.5,4.25,1),(6,4.25,1.5),(9.5,4.25,1.5),(11,4.25,1),(12,4.15,1),(13,4.125,1),(14,4.375,1)])
+    return positions
+
+
 BOARDS = {
     'blank_slate': ('Blank Slate', 'config/blank_slate.keymap', [(col, row, 1, 1) for row in range(4) for col in range(12)]),
     'chocv': ('ChocV', 'config/chocv.keymap', split_geometry(10, 3)),
     'toucan': ('Toucan 2', 'config/toucan.keymap', toucan_geometry()),
+    'sofle': ('Sofle Choc', 'config/sofle.keymap', sofle_geometry()),
+    'viterbi': ('Viterbi', 'config/viterbi.keymap', [(col + (2 if col >= 7 else 0), row, 1, 1) for row in range(5) for col in range(14)]),
     'paintbrush': ('Paintbrush', 'config/qbf_paintbrush.keymap', paintbrush_geometry()),
 }
 
@@ -92,14 +111,19 @@ def label(binding):
     return ' '.join((behavior.replace('_', ' '), args)).strip()
 
 
-def draw_key(c, x, y, size, binding):
+def draw_key(c, x, y, size, binding, angle=0, height=1):
+    c.saveState()
+    c.translate(x + size * .46, y + size * .46)
+    c.rotate(-angle)
+    c.translate(-size * .46, -size * .46)
+    x, y = 0, 0
     behavior, _ = binding
     fill = colors.HexColor('#e8f1ef') if behavior in ('bc', 'braille') else colors.HexColor('#f3f5f6')
     if behavior in ('mo', 'tog'):
         fill = colors.HexColor('#f7ead7')
     c.setFillColor(fill)
     c.setStrokeColor(colors.HexColor('#a8b5b9'))
-    c.roundRect(x, y, size * .92, size * .92, 4, fill=1, stroke=1)
+    c.roundRect(x, y, size * .92, size * (height - .08), 4, fill=1, stroke=1)
     text = label(binding)
     width = size * .82
     font_size = min(10, max(6, size * .21))
@@ -107,7 +131,8 @@ def draw_key(c, x, y, size, binding):
         font_size -= .5
     c.setFillColor(colors.HexColor('#1b3036'))
     c.setFont('Helvetica-Bold', font_size)
-    c.drawCentredString(x + size * .46, y + size * .46 - font_size * .32, text)
+    c.drawCentredString(x + size * .46, y + size * (height - .08) / 2 - font_size * .32, text)
+    c.restoreState()
 
 
 def build(board, name, path, positions):
@@ -120,8 +145,8 @@ def build(board, name, path, positions):
     c = canvas.Canvas(str(output), pagesize=landscape(A4), pageCompression=1)
     c.setTitle(f'{name} keymap')
     page_w, page_h = landscape(A4)
-    max_x = max(x + w for x, y, w, h in positions)
-    max_y = max(y + h for x, y, w, h in positions)
+    max_x = max(p[0] + p[2] for p in positions)
+    max_y = max(p[1] + p[3] for p in positions)
     for index, (layer, bindings) in enumerate(layers, 1):
         c.setFillColor(colors.HexColor('#17343a'))
         c.setFont('Helvetica-Bold', 23)
@@ -134,12 +159,16 @@ def build(board, name, path, positions):
         size = min((page_w - 100) / max_x, (page_h - 170) / max_y, 52)
         left = (page_w - max_x * size) / 2
         top = page_h - 120
-        for (x, y, w, h), binding in zip(positions, bindings):
-            draw_key(c, left + x * size, top - (y + h) * size, size, binding)
+        for position, binding in zip(positions, bindings):
+            x, y, w, h = position[:4]
+            angle = position[4] if len(position) > 4 else 0
+            draw_key(c, left + x * size, top - (y + h) * size, size, binding, angle, h)
         c.setFillColor(colors.HexColor('#657b80'))
         c.setFont('Helvetica', 9)
         if any(behavior == 'bmode' for behavior, args in bindings):
             c.drawString(40, 56, 'Braille mode: tap to switch layers; hold for momentary access.')
+        if board == 'sofle':
+            c.drawRightString(page_w - 40, 56, 'Both encoders: volume down / up')
         c.setFont('Helvetica', 8)
         c.drawString(40, 30, 'Keymap generated from the ZMK configuration')
         c.drawRightString(page_w - 40, 30, f'{index} / {len(layers)}')
