@@ -160,7 +160,7 @@ def build(board, name, path, positions):
     for index, (layer, bindings) in enumerate(layers, 1):
         c.setFillColor(colors.HexColor('#17343a'))
         c.setFont('Helvetica-Bold', 23)
-        c.drawString(40, page_h - 40, name)
+        c.drawString(40, page_h - 40, f'{name} - {len(positions)} keys')
         c.setFillColor(colors.HexColor('#557078'))
         c.setFont('Helvetica', 11)
         c.drawString(40, page_h - 56, layer)
@@ -196,7 +196,7 @@ def build(board, name, path, positions):
 
 
 def main():
-    selected = sys.argv[1:] or list(BOARDS)
+    selected = sys.argv[1:] or sorted(BOARDS, key=lambda board: len(BOARDS[board][2]))
     outputs = []
     for board in selected:
         if board not in BOARDS:
