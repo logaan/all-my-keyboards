@@ -13,12 +13,13 @@
                 &bmode 1  &kp BSPC  &kp LGUI  &kp SPACE  &kp RET  &kp LSHIFT
             >;
         };
+        // Select Computer8 / UEB1 / UEB2 across the top row; outer right thumb cycles.
         layer_1 {
             bindings = <
-                &none  &kp TAB  &kp LEFT  &kp ESC  &kp UP  &none  &none  &kp TAB  &kp DOWN  &kp RIGHT  &to 0  &none
+                &bselect BRAILLE_MODE_COMPUTER8  &kp TAB  &kp LEFT  &kp ESC  &kp UP  &bselect BRAILLE_MODE_UEB1  &bselect BRAILLE_MODE_UEB2  &kp TAB  &kp DOWN  &kp RIGHT  &to 0  &none
                 &none  &bc 7  &bc 3  &bc 2  &bc 1  &none  &none  &bc 4  &bc 5  &bc 6  &bc 8  &none
                 &none  &kp LSHIFT  &kp LCTRL  &kp LALT  &kp BSPC  &none  &none  &kp LGUI  &kp RET  &kp SPACE  &none  &none
-                &to 0  &kp BSPC  &kp LGUI  &bspc  &kp RET  &kp LSHIFT
+                &to 0  &kp BSPC  &kp LGUI  &bspc  &kp RET  &bselect BRAILLE_MODE_NEXT
             >;
         };
     };

@@ -22,6 +22,6 @@ manifest:
       revision: 91bbe0c0e02145da50c9df798489479d28be1804
     - name: zmk-braille-module
       url: https://github.com/logaan/zmk-braille-module
-      revision: 86a25867cf27f6d2d7b25e8ef17066d91c202e2a
+      revision: 23482a3e9e7e582777404818e4c5eba3d2a4ec87
   self:
     path: config
