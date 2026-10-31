@@ -17,7 +17,7 @@
         layer_1 {
             bindings = <
                 &bselect BRAILLE_MODE_COMPUTER8  &kp TAB  &kp LEFT  &kp ESC  &kp UP  &bselect BRAILLE_MODE_UEB1  &bselect BRAILLE_MODE_UEB2  &kp TAB  &kp DOWN  &kp RIGHT  &to 0  &none
-                &none  &bc 7  &bc 3  &bc 2  &bc 1  &bsettings  &none  &bc 4  &bc 5  &bc 6  &bc 8  &none
+                &none  &bc 7  &bc 3  &bc 2  &bc 1  &bsettings  &bselect BRAILLE_MODE_COMPUTER8_SHORT  &bc 4  &bc 5  &bc 6  &bc 8  &none
                 &none  &kp LSHIFT  &kp LCTRL  &kp LALT  &kp BSPC  &none  &none  &kp LGUI  &kp RET  &kp SPACE  &none  &none
                 &to 0  &kp BSPC  &kp LGUI  &bspc  &kp RET  &bselect BRAILLE_MODE_NEXT
             >;
