@@ -1,0 +1,13 @@
+include:
+  - board: halcyon_dongle/nrf52840/zmk
+    shield: blank_slate_dongle
+    artifact-name: halcyon_dongle
+  - board: blank_slate/nrf52840/zmk
+    cmake-args: -DCONFIG_ZMK_SPLIT=y -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_ZMK_USB=n
+    artifact-name: blank_slate_peripheral
+  - board: halcyon_dongle/nrf52840/zmk
+    shield: settings_reset
+    artifact-name: halcyon_dongle_settings_reset
+  - board: blank_slate/nrf52840/zmk
+    shield: settings_reset
+    artifact-name: blank_slate_settings_reset

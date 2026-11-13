@@ -1,0 +1,2 @@
+/* Keep the keymap and braille behaviors identical on both devices. */
+#include "blank_slate.keymap"

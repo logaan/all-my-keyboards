@@ -4,7 +4,7 @@
 2.  [Sofle v1.1] with Choc v1 Keys, displays, and encoders.
 3.  [Toucan 2 42 key]
 4.  [Keyball 61] With trackball on right hand side.
-5.  [Blank slate]
+5.  [Blank slate] — standalone config in `blank_slate/`; Halcyon USB dongle variant in [`blank_slate_dongle/`](blank_slate_dongle/README.md).
 6.  [ChocV]
 7.  [Keychron Nape Pro]
 8.  ~~[Keychron K0 Max]~~ - ZMK port is USB-only.
