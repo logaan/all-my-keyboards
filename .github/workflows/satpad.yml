@@ -1,0 +1,23 @@
+name: SatPad firmware
+
+on:
+  push:
+    paths:
+      - 'satpad/**'
+      - '.github/workflows/satpad.yml'
+  pull_request:
+    paths:
+      - 'satpad/**'
+      - '.github/workflows/satpad.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85
+    with:
+      build_matrix_path: satpad/build.yaml
+      config_path: satpad/config
+      archive_name: satpad-firmware
