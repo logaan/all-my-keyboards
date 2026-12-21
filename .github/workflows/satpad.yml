@@ -15,9 +15,49 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85
-    with:
-      build_matrix_path: satpad/build.yaml
-      config_path: satpad/config
-      archive_name: satpad-firmware
+  firmware:
+    runs-on: ubuntu-latest
+    container: zmkfirmware/zmk-build-arm:stable
+    defaults:
+      run:
+        working-directory: satpad
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up the SatPad west workspace
+        run: |
+          west init -l config
+          west update --fetch-opt=--filter=tree:0
+          west zephyr-export
+      - name: Build firmware
+        run: |
+          west build -s zmk/app -d build -b nice_nano@2.0.0//zmk -- \
+            -DSHIELD=satpad -DZMK_CONFIG="$PWD/config" -DZMK_EXTRA_MODULES="$PWD"
+          mkdir -p output
+          cp build/zephyr/zmk.uf2 output/satpad.uf2
+      - uses: actions/upload-artifact@v7
+        with:
+          name: satpad-firmware
+          path: satpad/output/satpad.uf2
+          if-no-files-found: error
+
+  keymap:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: satpad
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Draw the SatPad keymap
+        run: |
+          python -m pip install keymap-drawer==0.23.0
+          keymap parse -z config/satpad.keymap -l QWERTY -o "$RUNNER_TEMP/satpad.yaml"
+          keymap draw -d config/boards/shields/satpad/satpad.overlay \
+            "$RUNNER_TEMP/satpad.yaml" -o "$RUNNER_TEMP/satpad.svg"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: satpad-keymap
+          path: ${{ runner.temp }}/satpad.svg
+          if-no-files-found: error

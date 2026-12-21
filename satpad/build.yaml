@@ -1,5 +1,0 @@
-include:
-  - board: nice_nano@2.0.0//zmk
-    shield: satpad
-    artifact-name: satpad
-    cmake-args: '-DZMK_EXTRA_MODULES="$GITHUB_WORKSPACE/satpad"'

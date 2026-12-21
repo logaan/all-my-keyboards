@@ -18,6 +18,9 @@ Caps Word bindings, so the indicators are normally inactive.
 
 The [SatPad firmware workflow](https://github.com/logaan/all-my-keyboards/actions/workflows/satpad.yml)
 builds changes to this directory and can also be run manually. From a
-successful run, download and extract the `satpad-firmware` artifact.
+successful run, download and extract the `satpad-firmware` artifact. The
+`satpad-keymap` artifact contains a Keymap Drawer SVG generated from the
+same ZMK keymap and physical layout.
+
 Double-tap reset and copy `satpad.uf2` to the `NICENANO` bootloader volume.
 The board disconnects and reboots automatically.
