@@ -16,6 +16,9 @@ without a scroll wheel, and **Q + P + Z + /** (the four corners) enters the
 UF2 bootloader. The optional wheel still clicks for Space and rotates for
 Up/Down. There is no braille mode.
 
+For unpowered PCB troubleshooting, open [`diode-test.html`](diode-test.html)
+in a browser for interactive probe placement and a 30-switch checklist.
+
 The optional 128×32 SSD1306 OLED uses the PCB's I²C connection (address
 `0x3c`). The [author's QMK display](https://github.com/jasonhazel/qmk_firmware/blob/hazel/satpad/keyboards/hazel/satpad/satpad.c)
 is recreated in portrait orientation: a SAT/PAD title and S/C/A/G indicators

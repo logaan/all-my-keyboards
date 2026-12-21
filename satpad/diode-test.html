@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SatPad Rev2 diode tester</title>
+<style>
+  :root { color-scheme: light dark; --red: light-dark(#ad1723,#ff9da4); --black: light-dark(#17253e,#dee9ff); --panel: light-dark(#f1f4f9,#232a35); --border: light-dark(#9ca8bb,#6e7c91); --green: light-dark(#16603d,#9ee2b4); }
+  * { box-sizing: border-box; }
+  body { font: 1rem/1.5 system-ui, sans-serif; margin: 0 auto; padding: 1rem; max-width: 65rem; }
+  h1, h2, h3, p { margin: .4em 0; }
+  h1 { line-height: 1.15; }
+  button, select, input { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .red { color: var(--red); }
+  .black { color: var(--black); }
+  .muted { opacity: .82; }
+  .panel { background: var(--panel); border-radius: .65rem; padding: 1rem; margin: 1rem 0; }
+  .keys { display: grid; grid-template-columns: repeat(5,1fr) .3fr repeat(5,1fr); gap: .25rem; max-width: 44rem; margin: 1rem 0; }
+  .key { position: relative; min-width: 0; padding: .4rem 0; min-height: 3.4rem; border: 1px solid var(--border); border-radius: .35rem; }
+  .key[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -3px; font-weight: bold; }
+  .key[data-result="pass"] { color: var(--green); }
+  .key[data-result="check"] { color: var(--red); }
+  .badge { font-size: .68rem; display: block; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .6rem 0; }
+  .controls button { min-height: 2.65rem; }
+  .setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start; }
+  .header-map { width: min(100%, 26rem); text-align: center; border-collapse: collapse; table-layout: fixed; font: .91rem/1.3 ui-monospace, monospace; margin: .65rem auto; }
+  .header-map caption { margin-bottom: .35rem; font: .9rem/1.3 system-ui, sans-serif; }
+  .header-map td { padding: .2rem .15rem; border: 1px solid var(--border); width: 50%; }
+  .header-map [data-probe] { font-weight: 800; outline: 2px solid currentColor; outline-offset: -2px; }
+  .probe-list { font-size: 1.15rem; }
+  .pad-map { width: 100%; max-width: 23rem; margin: .6rem auto; display: block; }
+  input { width: 7rem; padding: .25rem; }
+  .readings { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
+  .readings label { display: grid; gap: .15rem; }
+  .small { font-size: .88rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>SatPad Rev2 diode tester</h1>
+<p>For the bare PCB marked <strong>SatPad.2</strong>, with the controller removed. Test each switch diode using the labels printed on the PCB, not the nice!nano pin numbers.</p>
+<section class="panel" aria-label="Meter setup">
+  <strong>Before probing:</strong> Disconnect USB and the battery. Unplug the OLED if it is socketed. Put black in <strong>COM</strong>, red in the meter’s <strong>V/Ω</strong> jack, and select <strong>diode mode</strong> (not continuity).
+</section>
+<section aria-labelledby="select-title">
+  <h2 id="select-title">1. Choose a physical key</h2>
+  <p>The key map always shows the switch side, right side up. The center wheel is not a switch diode and is omitted.</p>
+  <div id="keys" class="keys" aria-label="SatPad switch positions"></div>
+  <p id="progress" role="status"></p>
+</section>
+<section class="panel" aria-labelledby="probe-title">
+  <h2 id="probe-title">2. Place the probes</h2>
+  <div class="controls">
+    <label>Test at <select id="method">
+      <option value="header">Empty controller holes (switch + diode)</option>
+      <option value="diode">Diode pads (diode only)</option>
+    </select></label>
+    <label>Looking at <select id="side">
+      <option value="front">Switch side</option>
+      <option value="back">Back / silkscreen side</option>
+    </select></label>
+    <button id="swap" type="button" aria-pressed="false">Show reverse test</button>
+  </div>
+  <div class="setup">
+    <div>
+      <h3 id="selected"></h3>
+      <p id="instruction"></p>
+      <ul class="probe-list" aria-live="polite">
+        <li class="red"><strong>Red (+):</strong> <span id="red"></span></li>
+        <li class="black"><strong>Black (COM):</strong> <span id="black"></span></li>
+      </ul>
+      <p id="expected"></p>
+    </div>
+    <div id="header-view">
+      <table class="header-map">
+        <caption id="header-caption"></caption>
+        <tbody id="header-pins"></tbody>
+      </table>
+      <p class="small muted">The Bplus/Bminus holes are the extra pair closest to the controller’s USB end. Match the silkscreen labels before probing.</p>
+    </div>
+    <div id="diode-view" hidden>
+      <p id="diode-caption"></p>
+      <svg class="pad-map" viewBox="0 0 310 100" role="img" aria-labelledby="pad-title">
+        <title id="pad-title">Diode pads in the selected view</title>
+        <line x1="55" y1="60" x2="255" y2="60" stroke="currentColor" stroke-width="1" opacity=".45"/>
+        <rect x="123" y="39" width="64" height="42" rx="4" fill="var(--panel)" stroke="currentColor"/>
+        <path id="stripe" stroke="currentColor" stroke-width="5"/>
+        <g id="pad-left"><rect x="26" y="44" width="58" height="32" rx="4" fill="var(--panel)" stroke="currentColor" stroke-width="2"/><text x="55" y="30" text-anchor="middle" fill="currentColor" font-size="14"></text></g>
+        <g id="pad-right"><rect x="226" y="44" width="58" height="32" rx="4" fill="var(--panel)" stroke="currentColor" stroke-width="2"/><text x="255" y="30" text-anchor="middle" fill="currentColor" font-size="14"></text></g>
+      </svg>
+      <p class="small muted">Diagram shows the SMD pads and the stripe where it <strong>should</strong> be. The adjacent through-hole pair on the Rev2 footprint uses the same nets: square is cathode, round is anode. Don’t rely on the stripe on the installed diode alone when checking for reversed assembly.</p>
+    </div>
+  </div>
+</section>
+<section aria-labelledby="record-title">
+  <h2 id="record-title">3. Check both directions and record</h2>
+  <div class="readings">
+    <label>Forward (V or OL) <input id="forward" type="text" maxlength="16" placeholder="e.g. 0.62"></label>
+    <label>Reverse (V or OL) <input id="reverse" type="text" maxlength="16" placeholder="e.g. OL"></label>
+  </div>
+  <div class="controls">
+    <button id="prev" type="button">Previous key</button>
+    <button id="pass" type="button">Pass and next</button>
+    <button id="check" type="button">Needs checking and next</button>
+    <button id="next" type="button">Next key</button>
+    <button id="clear" type="button">Clear this result</button>
+  </div>
+  <p id="record-status" role="status" class="small"></p>
+  <p class="small muted">Header and diode-pad results are tracked separately. This page saves results in this browser when local storage is available.</p>
+  <details open>
+    <summary><strong>What do the readings mean?</strong></summary>
+    <ul>
+      <li><strong>Forward ≈ 0.5–0.8 V, reverse OL:</strong> normal for a 1N4148 at typical meter test currents; exact forward voltage varies by meter. Some meters show millivolts (e.g. 620).</li>
+      <li><strong>Header test fails, direct diode test passes:</strong> check the switch, its solder joints, and the traces to the controller holes. If there is no switch fitted, use the diode pads directly.</li>
+      <li><strong>Forward OL, reverse gives a diode drop:</strong> the diode may be fitted backwards. Confirm at the pads against the indicated PCB cathode.</li>
+      <li><strong>OL both ways at the diode:</strong> check probe contact first, then suspect an open diode or solder joint. <strong>Near zero both ways:</strong> look for a short or solder bridge.</li>
+    </ul>
+  </details>
+</section>
+<footer class="small muted">Wiring and pad placement checked against the <a href="https://github.com/hazels-garage/satpad/blob/bf767cb934942a3d20623c89e3d86db712b19439/output/pcbs/satpad.kicad_pcb">published SatPad.2 KiCad layout</a>. No network is needed to use the tester.</footer>
+<noscript>Enable JavaScript to select keys and display the probe positions.</noscript>
+</main>
+<script>
+'use strict';
+const keyNames = ['Q W E R T Y U I O P', 'A S D F G H J K L ;', 'Z X C V B N M , . /'];
+const columnNets = ['F4', 'F5', 'F6', 'F7', 'B1', 'B1', 'F7', 'F6', 'F5', 'F4'];
+const rowNets = [['B3', 'D3'], ['B2', 'D2'], ['B6', 'D4']];
+const diodeRefs = [
+  [3, 6, 9, 12, 15, 30, 27, 24, 21, 18],
+  [2, 5, 8, 11, 14, 29, 26, 23, 20, 17],
+  [1, 4, 7, 10, 13, 28, 25, 22, 19, 16],
+];
+const keys = keyNames.flatMap((line, row) => line.split(' ').map((key, index) => ({
+  key, row, index, colNet: columnNets[index], rowNet: rowNets[row][Number(index >= 5)],
+  ref: `D${diodeRefs[row][index]}`,
+})));
+// Physical coordinates from the published Rev2 PCB, looking from the switch side.
+const header = [
+  ['Bplus', 'Bminus'], ['RAW', 'D3'], ['GND', 'D2'], ['RST', 'GND'], ['VCC', 'GND'],
+  ['F4', 'D1'], ['F5', 'D0'], ['F6', 'D4'], ['F7', 'C6'], ['B1', 'D7'],
+  ['B3', 'E6'], ['B2', 'B4'], ['B6', 'B5'],
+];
+const el = id => document.getElementById(id);
+const storageKey = 'satpad-rev2-diode-tests-v1';
+let results = {header: {}, diode: {}};
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (saved && saved.header && saved.diode) results = saved;
+} catch { /* file URLs may not allow storage */ }
+let index = 0;
+let reversed = false;
+const markers = {pass: 'Pass', check: 'Check', '': ''};
+const buttons = keys.map(({key, row, index: i}, position) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'key';
+  button.style.gridColumn = i + 1 + Number(i >= 5);
+  button.style.gridRow = row + 1;
+  button.append(key);
+  const badge = document.createElement('span');
+  badge.className = 'badge';
+  button.append(badge);
+  button.addEventListener('click', () => choose(position));
+  el('keys').append(button);
+  return {button, badge};
+});
+
+function mode() { return el('method').value; }
+function current() { return results[mode()][index] || {}; }
+function choose(next) {
+  index = (next + keys.length) % keys.length;
+  reversed = false;
+  render();
+}
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify(results)); } catch { /* keep in memory */ }
+}
+function updateProgress() {
+  const recorded = results[mode()];
+  const tally = Object.values(recorded);
+  el('progress').textContent = `${tally.filter(x => x.status === 'pass').length} passed · ${tally.filter(x => x.status === 'check').length} need checking · 30 switches`;
+  buttons.forEach(({button, badge}, position) => {
+    const result = recorded[position]?.status || '';
+    button.setAttribute('aria-pressed', String(position === index));
+    button.dataset.result = result;
+    badge.textContent = markers[result];
+  });
+}
+function record(status) {
+  results[mode()][index] = {status, forward: el('forward').value.trim(), reverse: el('reverse').value.trim()};
+  save();
+  return keys[index].key;
+}
+function render() {
+  const {key, ref, rowNet, colNet} = keys[index];
+  const direct = mode() === 'diode';
+  const back = el('side').value === 'back';
+  const anode = direct ? `Anode pad (switch side of the circuit, non-striped)` : `${colNet} controller hole (column)`;
+  const cathode = direct ? `${rowNet} cathode pad (striped end on a correctly fitted diode)` : `${rowNet} controller hole (row)`;
+  el('selected').textContent = `Key ${key} · diode ${ref}`;
+  el('instruction').textContent = direct
+    ? 'Probe the two pads of the diode just below the selected switch position. Do not press any keys.'
+    : `Hold ${key} down throughout the measurement. With no key held, the meter should normally read OL in both directions.`;
+  el('red').textContent = reversed ? cathode : anode;
+  el('black').textContent = reversed ? anode : cathode;
+  el('expected').textContent = reversed ? 'Reverse test: expect OL (open circuit).' : 'Forward test: expect a diode drop, typically around 0.5–0.8 V. Then swap the probes for the reverse test.';
+  el('swap').textContent = reversed ? 'Show forward test' : 'Show reverse test';
+  el('swap').setAttribute('aria-pressed', String(reversed));
+  el('header-view').hidden = direct;
+  el('diode-view').hidden = !direct;
+  if (direct) {
+    el('diode-caption').textContent = `${ref}, ${back ? 'back' : 'switch'} side, PCB right side up. The cathode is on the ${back ? 'right' : 'left'} in this view.`;
+    const leftIsCathode = !back;
+    el('stripe').setAttribute('d', leftIsCathode ? 'M133 40v40' : 'M177 40v40');
+    for (const [side, isCathode] of [['left', leftIsCathode], ['right', !leftIsCathode]]) {
+      const pad = el(`pad-${side}`);
+      const isRed = isCathode === reversed;
+      pad.setAttribute('class', isRed ? 'red' : 'black');
+      pad.querySelector('text').textContent = `${isRed ? 'RED' : 'BLACK'} · ${isCathode ? 'K' : 'A'}`;
+    }
+    el('pad-title').textContent = `Diode ${ref}: ${el('red').textContent}; ${el('black').textContent}`;
+  } else {
+    el('header-caption').textContent = `Empty controller footprint · ${back ? 'back' : 'switch'} side · USB end up`;
+    const red = reversed ? rowNet : colNet;
+    const black = reversed ? colNet : rowNet;
+    el('header-pins').replaceChildren(...header.map(pair => {
+      const tr = document.createElement('tr');
+      for (const net of back ? [...pair].reverse() : pair) {
+        const td = document.createElement('td');
+        td.textContent = `○ ${net}`;
+        if (net === red || net === black) {
+          const probe = net === red ? 'red' : 'black';
+          td.className = probe;
+          td.dataset.probe = probe;
+          td.textContent += probe === 'red' ? ' · RED' : ' · BLACK';
+        }
+        tr.append(td);
+      }
+      return tr;
+    }));
+  }
+  updateProgress();
+  const saved = current();
+  el('forward').value = saved.forward || '';
+  el('reverse').value = saved.reverse || '';
+}
+
+el('method').addEventListener('change', () => { reversed = false; render(); });
+el('side').addEventListener('change', render);
+el('swap').addEventListener('click', () => { reversed = !reversed; render(); });
+for (const id of ['forward', 'reverse']) el(id).addEventListener('input', () => record(current().status || ''));
+el('prev').addEventListener('click', () => choose(index - 1));
+el('next').addEventListener('click', () => choose(index + 1));
+for (const status of ['pass', 'check']) {
+  el(status).addEventListener('click', () => {
+    const key = record(status);
+    choose(index + 1);
+    el('record-status').textContent = `${key}: ${markers[status].toLowerCase()} recorded.`;
+  });
+}
+el('clear').addEventListener('click', () => {
+  delete results[mode()][index];
+  save();
+  render();
+  el('record-status').textContent = `${keys[index].key}: result cleared.`;
+});
+render();
+</script>
+</body>
+</html>
