@@ -21,7 +21,7 @@
   .key { position: relative; min-width: 0; padding: .4rem 0; min-height: 3.4rem; border: 1px solid var(--border); border-radius: .35rem; }
   .key[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -3px; font-weight: bold; }
   .key[data-result="pass"] { color: var(--green); }
-  .key[data-result="check"] { color: var(--red); }
+  .key[data-result="fail"] { color: var(--red); }
   .badge { font-size: .68rem; display: block; }
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .6rem 0; }
   .controls button { min-height: 2.65rem; }
@@ -32,9 +32,17 @@
   .header-map [data-probe] { font-weight: 800; outline: 2px solid currentColor; outline-offset: -2px; }
   .probe-list { font-size: 1.15rem; }
   .pad-map { width: 100%; max-width: 23rem; margin: .6rem auto; display: block; }
-  input { width: 7rem; padding: .25rem; }
-  .readings { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
-  .readings label { display: grid; gap: .15rem; }
+  .results { border-collapse: collapse; width: 100%; max-width: 44rem; font-size: .9rem; margin: .6rem 0; }
+  .results th, .results td { border: 1px solid var(--border); padding: .25rem; text-align: center; }
+  .results thead, .results tr[data-selected="true"] { background: var(--panel); }
+  .results td { padding: 0; }
+  .results label { display: grid; place-items: center; min-height: 2.25rem; cursor: pointer; }
+  .results label:has(input:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .results input { margin: 0; width: 1.05rem; height: 1.05rem; }
+  .results input[value="pass"] { accent-color: var(--green); }
+  .results input[value="fail"] { accent-color: var(--red); }
+  .results button { min-width: 2rem; }
+  @media (max-width: 400px) { .results { font-size: .8rem; } }
   .small { font-size: .88rem; }
 </style>
 </head>
@@ -52,7 +60,7 @@
   <p id="progress" role="status"></p>
 </section>
 <section class="panel" aria-labelledby="probe-title">
-  <h2 id="probe-title">2. Place the probes</h2>
+  <h2 id="probe-title" tabindex="-1">2. Place the probes</h2>
   <div class="controls">
     <label>Test at <select id="method">
       <option value="header">Empty controller holes (switch + diode)</option>
@@ -97,19 +105,16 @@
 </section>
 <section aria-labelledby="record-title">
   <h2 id="record-title">3. Check both directions and record</h2>
-  <div class="readings">
-    <label>Forward (V or OL) <input id="forward" type="text" maxlength="16" placeholder="e.g. 0.62"></label>
-    <label>Reverse (V or OL) <input id="reverse" type="text" maxlength="16" placeholder="e.g. OL"></label>
-  </div>
-  <div class="controls">
-    <button id="prev" type="button">Previous key</button>
-    <button id="pass" type="button">Pass and next</button>
-    <button id="check" type="button">Needs checking and next</button>
-    <button id="next" type="button">Next key</button>
-    <button id="clear" type="button">Clear this result</button>
-  </div>
-  <p id="record-status" role="status" class="small"></p>
-  <p class="small muted">Header and diode-pad results are tracked separately. This page saves results in this browser when local storage is available.</p>
+  <p>For each test, choose <strong>Pass</strong> if both directions read as expected, or <strong>Fail</strong> if either doesn’t. Untested results start at <strong>Not tested</strong>. Click a key label to jump back to its probe guide.</p>
+  <table class="results" aria-label="Diode test results">
+    <colgroup span="1"></colgroup><colgroup span="3"></colgroup><colgroup span="3"></colgroup>
+    <thead>
+      <tr><th scope="col" rowspan="2">Key</th><th scope="colgroup" colspan="3">Controller holes</th><th scope="colgroup" colspan="3">Diode pads</th></tr>
+      <tr><th scope="col">Not tested</th><th scope="col">Pass</th><th scope="col">Fail</th><th scope="col">Not tested</th><th scope="col">Pass</th><th scope="col">Fail</th></tr>
+    </thead>
+    <tbody id="results-grid"></tbody>
+  </table>
+  <p class="small muted">Results are saved in this browser when local storage is available.</p>
   <details open>
     <summary><strong>What do the readings mean?</strong></summary>
     <ul>
@@ -145,14 +150,22 @@ const header = [
 ];
 const el = id => document.getElementById(id);
 const storageKey = 'satpad-rev2-diode-tests-v1';
-let results = {header: {}, diode: {}};
+const results = {header: {}, diode: {}};
+const methods = {header: 'Controller holes', diode: 'Diode pads'};
+const statuses = {untested: 'Not tested', pass: 'Pass', fail: 'Fail'};
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved && saved.header && saved.diode) results = saved;
+  for (const method of Object.keys(methods)) {
+    keys.forEach((_, position) => {
+      const entry = saved?.[method]?.[position];
+      // Preserve results from the original checklist, which stored readings too.
+      if (entry === 'pass' || entry?.status === 'pass') results[method][position] = 'pass';
+      if (entry === 'fail' || entry?.status === 'check') results[method][position] = 'fail';
+    });
+  }
 } catch { /* file URLs may not allow storage */ }
 let index = 0;
 let reversed = false;
-const markers = {pass: 'Pass', check: 'Check', '': ''};
 const buttons = keys.map(({key, row, index: i}, position) => {
   const button = document.createElement('button');
   button.type = 'button';
@@ -168,8 +181,48 @@ const buttons = keys.map(({key, row, index: i}, position) => {
   return {button, badge};
 });
 
+const resultRows = keys.map(({key}, position) => {
+  const tr = document.createElement('tr');
+  const heading = document.createElement('th');
+  heading.scope = 'row';
+  const jump = document.createElement('button');
+  jump.type = 'button';
+  jump.textContent = key;
+  jump.setAttribute('aria-label', `Show probes for ${key}`);
+  jump.addEventListener('click', () => {
+    choose(position);
+    el('probe-title').focus();
+    el('probe-title').scrollIntoView();
+  });
+  heading.append(jump);
+  tr.append(heading);
+  for (const [method, methodLabel] of Object.entries(methods)) {
+    for (const [status, statusLabel] of Object.entries(statuses)) {
+      const td = document.createElement('td');
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = `${method}-${position}`;
+      input.value = status;
+      input.checked = (results[method][position] || 'untested') === status;
+      input.setAttribute('aria-label', `${key}, ${methodLabel}, ${statusLabel}`);
+      input.title = statusLabel;
+      input.addEventListener('change', () => {
+        if (status === 'untested') delete results[method][position];
+        else results[method][position] = status;
+        save();
+        updateProgress();
+      });
+      label.append(input);
+      td.append(label);
+      tr.append(td);
+    }
+  }
+  el('results-grid').append(tr);
+  return tr;
+});
+
 function mode() { return el('method').value; }
-function current() { return results[mode()][index] || {}; }
 function choose(next) {
   index = (next + keys.length) % keys.length;
   reversed = false;
@@ -181,18 +234,15 @@ function save() {
 function updateProgress() {
   const recorded = results[mode()];
   const tally = Object.values(recorded);
-  el('progress').textContent = `${tally.filter(x => x.status === 'pass').length} passed · ${tally.filter(x => x.status === 'check').length} need checking · 30 switches`;
+  el('progress').textContent = `${methods[mode()]}: ${tally.filter(x => x === 'pass').length} passed · ${tally.filter(x => x === 'fail').length} failed · ${keys.length - tally.length} not tested`;
   buttons.forEach(({button, badge}, position) => {
-    const result = recorded[position]?.status || '';
-    button.setAttribute('aria-pressed', String(position === index));
+    const result = recorded[position] || 'untested';
+    const selected = String(position === index);
+    button.setAttribute('aria-pressed', selected);
     button.dataset.result = result;
-    badge.textContent = markers[result];
+    badge.textContent = result === 'untested' ? '' : statuses[result];
+    resultRows[position].dataset.selected = selected;
   });
-}
-function record(status) {
-  results[mode()][index] = {status, forward: el('forward').value.trim(), reverse: el('reverse').value.trim()};
-  save();
-  return keys[index].key;
 }
 function render() {
   const {key, ref, rowNet, colNet} = keys[index];
@@ -243,30 +293,11 @@ function render() {
     }));
   }
   updateProgress();
-  const saved = current();
-  el('forward').value = saved.forward || '';
-  el('reverse').value = saved.reverse || '';
 }
 
 el('method').addEventListener('change', () => { reversed = false; render(); });
 el('side').addEventListener('change', render);
 el('swap').addEventListener('click', () => { reversed = !reversed; render(); });
-for (const id of ['forward', 'reverse']) el(id).addEventListener('input', () => record(current().status || ''));
-el('prev').addEventListener('click', () => choose(index - 1));
-el('next').addEventListener('click', () => choose(index + 1));
-for (const status of ['pass', 'check']) {
-  el(status).addEventListener('click', () => {
-    const key = record(status);
-    choose(index + 1);
-    el('record-status').textContent = `${key}: ${markers[status].toLowerCase()} recorded.`;
-  });
-}
-el('clear').addEventListener('click', () => {
-  delete results[mode()][index];
-  save();
-  render();
-  el('record-status').textContent = `${keys[index].key}: result cleared.`;
-});
 render();
 </script>
 </body>
