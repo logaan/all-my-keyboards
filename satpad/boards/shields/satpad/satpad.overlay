@@ -58,22 +58,27 @@
     kscan0: kscan_0 {
         compatible = "zmk,kscan-gpio-matrix";
         wakeup-source;
-        diode-direction = "col2row";
+        /*
+         * Rev2 diodes have their cathodes on the row nets. Like QMK COL2ROW,
+         * drive the selected row low and read pulled-up columns. ZMK calls
+         * this row2col because it names the driven side first.
+         */
+        diode-direction = "row2col";
 
-        col-gpios = <&pro_micro 21 GPIO_ACTIVE_HIGH>,
-                    <&pro_micro 20 GPIO_ACTIVE_HIGH>,
-                    <&pro_micro 19 GPIO_ACTIVE_HIGH>,
-                    <&pro_micro 18 GPIO_ACTIVE_HIGH>,
-                    <&pro_micro 15 GPIO_ACTIVE_HIGH>,
-                    <&pro_micro  7 GPIO_ACTIVE_HIGH>;
+        col-gpios = <&pro_micro 21 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>, /* F4 */
+                    <&pro_micro 20 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>, /* F5 */
+                    <&pro_micro 19 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>, /* F6 */
+                    <&pro_micro 18 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>, /* F7 */
+                    <&pro_micro 15 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>, /* B1 */
+                    <&pro_micro  6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>; /* D7: wheel click */
 
-        row-gpios = <&pro_micro 14 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
-                    <&pro_micro 16 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
-                    <&pro_micro 10 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
-                    <&pro_micro  1 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
-                    <&pro_micro  0 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
-                    <&pro_micro  4 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
-                    <&pro_micro  6 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+        row-gpios = <&pro_micro 14 GPIO_ACTIVE_LOW>, /* B3: left top */
+                    <&pro_micro 16 GPIO_ACTIVE_LOW>, /* B2: left home */
+                    <&pro_micro 10 GPIO_ACTIVE_LOW>, /* B6: left bottom */
+                    <&pro_micro  1 GPIO_ACTIVE_LOW>, /* D3: right top */
+                    <&pro_micro  0 GPIO_ACTIVE_LOW>, /* D2: right home */
+                    <&pro_micro  4 GPIO_ACTIVE_LOW>, /* D4: right bottom */
+                    <&pro_micro  7 GPIO_ACTIVE_LOW>; /* E6: wheel click */
     };
 
     default_transform: matrix_transform {
@@ -117,6 +122,8 @@
         page-offset = <0>;
         display-offset = <0>;
         multiplex-ratio = <31>;
+        /* Wait for the nice!nano to enable VCC and for the panel to start. */
+        ready-time-ms = <300>;
         segment-remap;
         com-invdir;
         com-sequential;

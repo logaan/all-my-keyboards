@@ -3,6 +3,13 @@
 ZMK firmware for the [SatPad](https://github.com/hazels-garage/satpad) with a
 nice!nano v2. It uses the same pinned ZMK revision as ChocV and Keyball61.
 
+The shield targets the PCB marked `SatPad.2`. Its pin assignments follow the
+[Rev2 KiCad PCB](https://github.com/hazels-garage/satpad/blob/bf767cb934942a3d20623c89e3d86db712b19439/output/pcbs/satpad.kicad_pcb)
+and the [author’s QMK matrix](https://github.com/jasonhazel/qmk_firmware/blob/hazel/satpad/keyboards/hazel/satpad/info.json).
+The electrical matrix has seven rows and six columns; the right-hand switch
+positions use reversed column order. The OLED uses PCB nets D1 (SDA) and D0
+(SCL), wired to the standard Pro Micro I²C pins.
+
 The [author's ZMK keymap](https://github.com/jasonhazel/zmk-config/tree/satpad)
 is unchanged except that **F + J** also sends Space on boards without the
 optional scroll wheel. On boards with a wheel, its click still sends Space,
