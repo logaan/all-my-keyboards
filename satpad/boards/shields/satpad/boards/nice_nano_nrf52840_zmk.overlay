@@ -1,0 +1,4 @@
+/* The left home and bottom row nets use P0.10 and P0.09. */
+&uicr {
+    nfct-pins-as-gpios;
+};
