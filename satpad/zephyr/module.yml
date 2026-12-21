@@ -1,3 +1,5 @@
 name: satpad-display
 build:
   cmake: .
+  settings:
+    board_root: .
