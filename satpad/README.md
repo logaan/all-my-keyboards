@@ -1,0 +1,23 @@
+# SatPad
+
+ZMK firmware for the [SatPad](https://github.com/hazels-garage/satpad) with a
+nice!nano v2. It uses the same pinned ZMK revision as ChocV and Keyball61.
+
+The [author's ZMK keymap](https://github.com/jasonhazel/zmk-config/tree/satpad)
+is unchanged except that **F + J** also sends Space on boards without the
+optional scroll wheel. On boards with a wheel, its click still sends Space,
+and rotation sends Up/Down. There is no braille mode.
+
+The optional 128×32 SSD1306 OLED uses the PCB's I²C connection (address
+`0x3c`). The [author's QMK display](https://github.com/jasonhazel/qmk_firmware/blob/hazel/satpad/keyboards/hazel/satpad/satpad.c)
+is recreated in portrait orientation: a SAT/PAD title and S/C/A/G indicators
+that invert for active modifiers. The stock ZMK keymap has no modifier or
+Caps Word bindings, so the indicators are normally inactive.
+
+## Build and flash
+
+The [SatPad firmware workflow](https://github.com/logaan/all-my-keyboards/actions/workflows/satpad.yml)
+builds changes to this directory and can also be run manually. From a
+successful run, download and extract the `satpad-firmware` artifact.
+Double-tap reset and copy `satpad.uf2` to the `NICENANO` bootloader volume.
+The board disconnects and reboots automatically.
