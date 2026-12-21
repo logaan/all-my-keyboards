@@ -8,6 +8,16 @@
 #include <dt-bindings/zmk/keys.h>
 
 / {
+    combos {
+        compatible = "zmk,combos";
+
+        space {
+            key-positions = <13 16>; /* F + J */
+            bindings = <&kp SPC>;
+            timeout-ms = <40>;
+        };
+    };
+
     keymap {
         compatible = "zmk,keymap";
 
